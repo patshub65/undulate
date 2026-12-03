@@ -25,97 +25,88 @@ const hasWriteup = project.body?.trim();
 ---
 <BaseLayout title={title} description={summary}>
   <article class={`project project--${template}`} style={identity.accent ? `--project-accent: ${identity.accent}` : undefined}>
-    <header class="project__header">
-      <div class="project__title cell cell--l">
-        <p class="label">{FORMAT_LABELS[format]}{client && ` · ${client}`}</p>
-        <h1>{title}</h1>
-      </div>
-      <div class="project__swatch">
-        {identity.logo && <Image src={identity.logo} alt={`${title} logo`} width={320} />}
-      </div>
-      <div class="project__summary cell cell--l"><p>{summary}</p></div>
-      <ul class="project__services" aria-label="Services">
-        {pillars.map((p) => <li><a class="project__pillar" href={projectsUrl({ pillar: p.id })}>{p.name}</a></li>)}
+    <header class="project__header field wrap">
+      {identity.logo && <Image class="project__logo" src={identity.logo} alt={`${title} logo`} width={128} />}
+      <p class="kicker">{FORMAT_LABELS[format]}{client && ` · ${client}`}</p>
+      <h1>{title}</h1>
+      <p class="project__summary">{summary}</p>
+      <ul class="project__pills" aria-label="Services">
+        {pillars.map((p) => <li><a href={projectsUrl({ pillar: p.id })}>{p.name}</a></li>)}
         {specialties.map((s) => <li><a href={projectsUrl({ specialty: s.id })}>{s.data.name}</a></li>)}
       </ul>
     </header>
 
     {cover && template === 'case-study' && (
-      <Image class="project__cover" src={cover} alt="" widths={[800, 1600, 2400]} sizes="100vw" />
+      <div class="project__cover"><Image src={cover} alt="" widths={[800, 1600, 2400]} sizes="(min-width: 60rem) 80vw, 100vw" /></div>
     )}
 
     {template === 'series' && hasEvents && (
-      <section class="project__events" aria-labelledby="events-heading">
-        <h2 id="events-heading" class="label project__bar">Events · {events.length}</h2>
+      <section class="project__section wrap" aria-labelledby="events-heading">
+        <h2 id="events-heading" class="kicker">Events</h2>
         <EventGrid project={project} />
       </section>
     )}
 
-    {hasWriteup && <section class="project__writeup cell cell--l cell--r"><Prose entry={project} /></section>}
+    {hasWriteup && <section class="project__section project__writeup wrap"><Prose entry={project} /></section>}
 
     {photos.length > 0 && (
-      <section class="project__photos" aria-label="Photos">
-        {photos.map((p) => p.image && <Image src={p.image} alt={p.alt ?? ''} widths={[600, 1200, 1800]} sizes="(min-width: 60rem) 60vw, 100vw" />)}
+      <section class="project__photos wrap" aria-label="Photos">
+        {photos.map((p) => p.image && <Image src={p.image} alt={p.alt ?? ''} widths={[600, 1200, 1800]} sizes="(min-width: 60rem) 50vw, 100vw" data-reveal />)}
       </section>
     )}
 
     {template !== 'series' && hasEvents && (
-      <section class="project__events" aria-labelledby="events-heading">
-        <h2 id="events-heading" class="label project__bar">Events · {events.length}</h2>
+      <section class="project__section wrap" aria-labelledby="events-heading">
+        <h2 id="events-heading" class="kicker">Events</h2>
         <EventGrid project={project} />
       </section>
     )}
 
-    <section class="project__cta">
-      <p class="cell cell--l">Want something like this for your company?</p>
-      <a class="fill cell cell--r" href={mailto(email, `Enquiry about ${title}`)} data-track="Email Click" data-track-location="project" data-track-label={title}>
-        <span class="label">{email}</span>
-        <span class="fill__word">Get in touch</span>
-      </a>
+    <section class="project__cta wrap">
+      <p>Want something like this for your company?</p>
+      <a class="button" href={mailto(email, `Enquiry about ${title}`)} data-track="Email Click" data-track-location="project" data-track-label={title}>Get in touch</a>
     </section>
   </article>
 </BaseLayout>
 <style>
-  .project__header { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; border-top: var(--line); border-bottom: var(--line); }
-  .project__title { padding-block: var(--space-5); padding-right: var(--space-3); }
-  .project__title h1 { font-size: clamp(1.75rem, 0.6rem + 5.6vw, 6rem); line-height: 1.02; margin-top: var(--space-3); }
-  /* The series accent is one filled cell. */
-  .project__swatch { border-left: var(--line); background: var(--grain), var(--project-accent, var(--palette-sand)); background-blend-mode: soft-light, normal; display: grid; align-items: end; }
-  .project__swatch img { width: 100%; aspect-ratio: 1; object-fit: cover; border-top: var(--line); }
-  .project__summary { grid-column: 1 / -1; border-top: var(--line); }
-  .project__summary p { font-size: 1.25rem; line-height: 2rem; max-width: 36rem; margin: 0; }
-  .project__services { grid-column: 1 / -1; border-top: var(--line); }
-  .project__services li + li { border-top: var(--line); }
-  .project__services a { display: block; padding: 0.75rem var(--gutter); text-decoration: none; transition: background-color 500ms var(--ease-paper); }
-  .project__services a:hover { background: var(--palette-yellow); transition-duration: 120ms; }
-  .project__pillar { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xs); line-height: 1.5rem; letter-spacing: 0.06em; text-transform: uppercase; }
-  .project__cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: var(--line); }
-  .project__events { margin-top: var(--space-6); border-bottom: var(--line); }
-  .project--series .project__header + .project__events { margin-top: 0; }
-  .project__bar { padding: 0.75rem var(--gutter); border-top: var(--line); border-bottom: var(--line); font-weight: 700; }
-  .project--series .project__header + .project__events .project__bar { border-top: 0; }
-  .project__writeup { padding-block: var(--space-6); }
-  .project__photos { display: grid; border-top: var(--line); }
-  .project__photos :global(img) { width: 100%; border-bottom: var(--line); }
-  .project__cta { display: grid; margin-top: var(--space-6); border-top: var(--line); }
-  .project__cta p { font-family: var(--font-display); font-weight: 700; font-size: var(--d-md); line-height: 1.15; margin: 0; padding-block: var(--space-5); }
-  .project__cta .fill { min-height: 8rem; border-top: var(--line); }
+  /* Kept from round 1: the header on a soft radial gradient in the series accent, specialties as outline pills. */
+  /* Now a field: the series accent fades down into the paper, its grain with it. */
+  .project__header {
+    --a: var(--project-accent, #b893ff);
+    padding-top: 8rem; padding-bottom: 8rem;
+    --fade: var(--fade-down);
+    --field:
+      radial-gradient(75% 60% at 70% 20%, color-mix(in oklab, var(--a) 44%, var(--color-bg)) 0%, color-mix(in oklab, var(--a) 0%, transparent) 100%),
+      linear-gradient(180deg, color-mix(in oklab, var(--a) 28%, var(--color-bg)) 0%, color-mix(in oklab, var(--a) 16%, var(--color-bg)) 100%);
+  }
+  .project__logo { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; margin-bottom: var(--space-3); }
+  .project__header h1 { font: var(--t-d1); letter-spacing: var(--track-d1); margin: var(--space-3) 0 var(--space-4); max-width: 9em; }
+  .project__summary { font: var(--t-lead); max-width: 36rem; margin-bottom: var(--space-4); }
+  .project__pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .project__pills a { display: block; padding: 0.25rem 1rem; font: var(--t-small); border: 1px solid var(--palette-ink); border-radius: 999px; text-decoration: none; transition: background-color 500ms var(--ease-paper), color 500ms var(--ease-paper); }
+  .project__pills a:hover { background: var(--palette-ink); color: var(--color-bg); transition-duration: 120ms; }
+  .project__cover { padding-left: var(--gutter); margin-top: -4rem; margin-bottom: var(--space-6); position: relative; }
+  .project__cover img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .project__section { padding-bottom: var(--space-6); }
+  .project__section h2 { margin-bottom: var(--space-4); }
+  /* Photos as an overlapping mosaic: each one steps across and over the last, no gaps between them. */
+  .project__photos { display: grid; padding-bottom: var(--space-6); }
+  .project__photos :global(img) { position: relative; width: 78%; }
+  .project__photos :global(img:nth-child(even)) { justify-self: end; margin: -3rem calc(-1 * var(--gutter)) 0 0; width: 70%; z-index: 1; }
+  .project__photos :global(img:nth-child(odd):not(:first-child)) { margin-top: -2rem; }
+  .project__cta { padding-block: var(--space-6) var(--space-7); }
+  .project__cta p { font: var(--t-d3); letter-spacing: var(--track-d3); max-width: 14em; margin-bottom: var(--space-4); }
   @media (min-width: 60rem) {
-    .project__header { grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); }
-    .project__title { grid-column: 1 / span 2; padding-block: var(--space-6); }
-    .project__title h1 { margin-top: var(--space-5); }
-    .project__swatch { grid-column: 3; }
-    .project__summary { grid-column: 1 / span 2; }
-    .project__services { grid-column: 3; border-left: var(--line); }
-    .project__services a { padding-inline: var(--pad) var(--gutter); }
-    .project__writeup { padding-block: var(--space-7); padding-left: 33.333%; }
-    .project__events { margin-top: var(--space-7); }
-    /* Photos sit in uneven cells: wide then narrow, the second one dropped. */
-    .project__photos { grid-template-columns: 7fr 5fr; align-items: start; border-bottom: var(--line); }
-    .project__photos :global(img) { border-bottom: 0; }
-    .project__photos :global(img:nth-child(even)) { border-left: var(--line); margin-top: var(--space-7); border-top: var(--line); }
-    .project__cta { grid-template-columns: 2fr 1fr; margin-top: var(--space-7); }
-    .project__cta p { padding-block: var(--space-6); max-width: 16em; }
-    .project__cta .fill { border-top: 0; border-left: var(--line); }
+    .project__header { padding-top: 13rem; padding-bottom: 12rem; }
+    .project__cover { padding-left: 20%; margin-top: -8rem; margin-bottom: var(--space-7); }
+    .project__section { padding-bottom: var(--space-7); }
+    .project--series .project__section:first-of-type { margin-left: 12%; }
+    .project__writeup { margin-left: 42%; }
+    .project__photos { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; padding-bottom: var(--space-7); }
+    .project__photos :global(img) { width: 100%; }
+    .project__photos :global(img:nth-child(odd):not(:first-child)) { margin-top: -6rem; }
+    .project__photos :global(img:nth-child(even)) { width: calc(100% + 6rem); margin: 8rem 0 0 -6rem; }
+    .project__photos :global(img:nth-child(4n + 3)) { margin-left: 12%; width: 88%; }
+    .project__cta { margin-left: 42%; }
   }
 </style>
