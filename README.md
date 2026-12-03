@@ -73,10 +73,12 @@ Production builds store content in GitHub, and local dev edits the files on disk
 
 The editor only works on the domains listed as callback URLs, so it doesn't work on deploy-preview links.
 
+**Jasmin's step-by-step guide,** from creating a GitHub account to editing and checking the site: [`docs/EDITING.md`](docs/EDITING.md).
+
 ### Before Jasmin uses it, and before launch
 
 1. **Visitor access:** Netlify protects new projects with a Netlify team login. Turn it off for production under **Site configuration → Access & security → Visitor access**. Otherwise Jasmin and the public can't open the site.
-2. **Jasmin's account:** give her GitHub account write access to this repo (**Settings → Collaborators**). She then logs in at `/keystatic` the same way.
+2. **Jasmin's account:** once she has sent her GitHub username, give it write access to this repo (**Settings → Collaborators → Add people**). She then follows [`docs/EDITING.md`](docs/EDITING.md).
 3. **Daily rebuild:** create a Netlify build hook and call it once a day, for example from a scheduled GitHub Action, so that past events leave the "Coming up" strip. A small script on the page already hides past events between builds.
 4. **Domain:** point Jasmin's domain at Netlify (**Domain management**). Then update `SITE_URL` and add the domain's callback URL to the GitHub App.
 
