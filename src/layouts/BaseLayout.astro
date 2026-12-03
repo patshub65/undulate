@@ -2,9 +2,8 @@
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../motion/motion.css';
-import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
-import '@fontsource/atkinson-hyperlegible-next/latin-600.css';
-import '@fontsource/atkinson-hyperlegible-mono/latin-400.css';
+import '@fontsource/familjen-grotesk/latin-400.css';
+import '@fontsource/familjen-grotesk/latin-600.css';
 import { getSettings, mailto } from '../lib/content';
 
 interface Props {
@@ -31,7 +30,7 @@ const nav = [
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/basteleur/Basteleur-Moonlight.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/sporting-grotesque/SportingGrotesque-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={metaDescription} />
     <script is:inline>
@@ -44,49 +43,31 @@ const nav = [
   </head>
   <body>
     <a class="visually-hidden" href="#main">Skip to content</a>
-    <header class="head wrap">
+    <header class="head">
       <a class="head__logo" href="/" aria-label="undulate home">undulate</a>
       <nav class="head__nav" aria-label="Main">
-        <ul>
-          {nav.map((item) => (
-            <li><a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a></li>
-          ))}
-          <li><a href={mailto(settings.email, 'Company event enquiry')} data-track="Email Click" data-track-location="header">Get in touch</a></li>
-        </ul>
+        {nav.map((item) => (
+          <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+        ))}
       </nav>
-      <button class="head__menu" popovertarget="menu" aria-expanded="false" aria-controls="menu">Menu</button>
-      <div id="menu" popover class="menu field">
-        <button class="menu__close" popovertarget="menu" popovertargetaction="hide">Close</button>
-        <ul>
-          <li><a href="/">Home</a></li>
-          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-        </ul>
-        <a class="button button--ink" href={mailto(settings.email, 'Company event enquiry')} data-track="Email Click" data-track-location="menu">{settings.email}</a>
-      </div>
+      <a class="head__write" href={mailto(settings.email, 'Company event enquiry')} data-track="Email Click" data-track-location="header">Write</a>
     </header>
 
     <main id="main">
       <slot />
     </main>
 
-    <footer class="foot wrap">
-      <p class="foot__mark">undulate</p>
-      <ul>
-        <li><a href={mailto(settings.email)} data-track="Email Click" data-track-location="footer">{settings.email}</a></li>
-        {settings.instagram && <li><a href={settings.instagram} rel="noopener">Instagram</a></li>}
-        <li><a href="/impressum/">Impressum</a></li>
-        <li><a href="/datenschutz/">Datenschutz</a></li>
-      </ul>
+    <footer class="foot">
+      <a href={mailto(settings.email)} data-track="Email Click" data-track-location="footer">{settings.email}</a>
+      {settings.instagram && <a href={settings.instagram} rel="noopener">Instagram</a>}
+      <a href="/impressum/">Impressum</a>
+      <a href="/datenschutz/">Datenschutz</a>
     </footer>
 
     <!-- Motion layer (public/motion/): classic scripts, as Lenis breaks when bundled as a module. -->
     <script is:inline src="/motion/lenis.min.js"></script>
     <script is:inline src="/motion/motion.js"></script>
     <script is:inline>window.UndulateMotion.init();</script>
-    <script is:inline>
-      // The menu button says whether the menu is open.
-      document.getElementById('menu')?.addEventListener('toggle', (e) => document.querySelector('.head__menu')?.setAttribute('aria-expanded', String(e.newState === 'open')));
-    </script>
 
     <script>
       // Analytics: elements with data-track send a Plausible custom event on click;
@@ -116,29 +97,36 @@ const nav = [
     </script>
 
     <style>
-      /* The header floats over whatever field opens the page. */
-      .head { position: absolute; inset: 0 0 auto 0; z-index: 5; display: flex; align-items: baseline; justify-content: space-between; padding-top: 2.5rem; }
-      @media (min-width: 60rem) { .head { padding-top: 4rem; } }
-      .head__logo { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 2rem; text-decoration: none; }
-      .head__nav { display: none; }
-      .head__nav ul { display: flex; gap: var(--space-5); font-weight: 600; }
-      .head__nav a { text-decoration: none; }
-      .head__nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-      .head__nav a[aria-current='page'] { text-decoration: underline wavy; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
-      .head__menu { all: unset; cursor: pointer; padding: 0.625rem 0; margin-block: -0.625rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-      .head__menu:focus-visible { outline: 2px solid var(--palette-ink); outline-offset: 3px; }
-      @media (min-width: 60rem) { .head__nav { display: block; } .head__menu { display: none; } }
-      /* Phone menu: the gradient field, full screen, with the links large. */
-      .menu { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 2.5rem var(--gutter) var(--space-5); background: linear-gradient(180deg, #4c33f2, #b893ff); color: #fff; }
-      .menu:popover-open { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
-      .menu__close { all: unset; cursor: pointer; align-self: flex-end; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-      .menu ul { display: grid; gap: var(--space-3); }
-      .menu ul a { font-family: var(--font-display); font-size: 3.5rem; line-height: 1; text-decoration: none; }
-      .foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3) var(--space-5); padding-block: var(--space-5); }
-      .foot__mark { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 2rem; margin: 0; }
-      .foot ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-      .foot a { text-decoration: none; }
-      .foot a:hover { text-decoration: underline; }
+      /* Header and footer are table rows: every item is a cell. */
+      .head, .foot { display: grid; font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.5rem; letter-spacing: 0.06em; text-transform: uppercase; }
+      .head a, .foot a { text-decoration: none; transition: background-color 500ms var(--ease-paper), color 500ms var(--ease-paper); }
+      .head { grid-template-columns: 1fr auto; }
+      .head__logo { font-weight: 700; padding: 2.5rem var(--gutter) 1rem; }
+      .head__write { background: var(--palette-yellow); border-left: var(--line); padding: 2.5rem var(--gutter) 1rem var(--pad); grid-row: 1; grid-column: 2; }
+      .head__nav { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; border-top: var(--line); }
+      .head__nav a { padding: 0.75rem var(--pad); }
+      .head__nav a:first-child { padding-left: var(--gutter); }
+      .head__nav a + a { border-left: var(--line); }
+      .head__nav a[aria-current='page'] { background: var(--palette-ink); color: var(--color-bg); }
+      .head__nav a:hover, .head__write:hover, .foot a:hover { background: var(--palette-ink); color: var(--palette-yellow); transition-duration: 120ms; }
+      @media (min-width: 60rem) {
+        .head { grid-template-columns: 1fr auto auto; }
+        .head__logo { padding: 4rem var(--gutter) 1.5rem; }
+        .head__nav { grid-column: 2; grid-row: 1; display: flex; border-top: 0; }
+        .head__nav a { padding: 4rem var(--pad) 1.5rem; border-left: var(--line); }
+        .head__nav a:first-child { padding-left: var(--pad); }
+        .head__write { grid-column: 3; padding: 4rem var(--gutter) 1.5rem var(--pad); }
+      }
+      .foot { border-top: var(--line); }
+      .foot a { padding: 0.75rem var(--gutter); }
+      .foot a + a { border-top: var(--line); }
+      @media (min-width: 60rem) {
+        .foot { grid-template-columns: 1fr auto auto auto; }
+        .foot a { padding: 1.5rem var(--pad); border-bottom: 0; }
+        .foot a:first-child { grid-column: auto; padding-left: var(--gutter); }
+        .foot a + a { border-left: var(--line); border-top: 0; }
+        .foot a:last-child { padding-right: var(--gutter); }
+      }
     </style>
   </body>
 </html>
