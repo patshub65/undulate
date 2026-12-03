@@ -35,7 +35,7 @@ Content status: **bananas are berries** and **Future Boutique** are real series 
 
 ## Deploy (Cloudflare)
 
-The site is the Cloudflare Worker **`undulate`** on the Workers Free plan, connected to this repo with Workers Builds. The pages are static files, which Cloudflare serves free and without limit; only the Keystatic editor (`/keystatic` and `/api/keystatic`) runs as Worker code, within the free plan's 100,000 requests a day. Cloudflare adds no badge. Settings live in `astro.config.mjs` (the Cloudflare adapter) and `wrangler.jsonc`; the adapter writes the full Worker config into `dist/server/wrangler.json` at build time.
+The site is the Cloudflare Worker **`undulate`** (https://undulate.patrickscocoon.workers.dev) on the Workers Free plan, connected to this repo with Workers Builds. The pages are static files, which Cloudflare serves free and without limit; only the Keystatic editor (`/keystatic` and `/api/keystatic`) runs as Worker code, within the free plan's 100,000 requests a day. Cloudflare adds no badge. Settings live in `astro.config.mjs` (the Cloudflare adapter) and `wrangler.jsonc`; the adapter writes the full Worker config into `dist/server/wrangler.json` at build time.
 
 - **Production branch:** `main`. Every commit to `main`, including each save in Keystatic, rebuilds the live site in about two minutes.
 - **Previews:** every other branch and pull request gets a Preview URL, `<preview-name>-undulate.<subdomain>.workers.dev`, which Cloudflare posts on the pull request. Design variants are reviewed this way: open a **draft** PR from the design branch into `main` and don't merge it. The editor doesn't work on Preview URLs (see below).
@@ -47,7 +47,7 @@ The site is the Cloudflare Worker **`undulate`** on the Workers Free plan, conne
 1. Create a free account at https://dash.cloudflare.com/sign-up.
 2. Go to **Workers & Pages → Create application**, choose **GitHub**, authorise Cloudflare, and pick `patshub65/undulate`.
 3. Configure the project: **Project name** `undulate` (it must match `name` in `wrangler.jsonc`), **Build command** `npm run build`, **Deploy command** `npx wrangler deploy` (the default). Then **Save and Deploy**.
-4. Note the live address it shows: `https://undulate.<your-subdomain>.workers.dev`.
+4. Note the live address it shows. It is **https://undulate.patrickscocoon.workers.dev**.
 5. Add the variables below, then redeploy (**Deployments**, or push a commit).
 6. Add the new callback URL to the GitHub App (see Keystatic below).
 
