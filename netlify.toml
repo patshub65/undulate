@@ -1,8 +1,0 @@
-# Temporary: keeps the old Netlify site serving the static pages (without the editor) until the
-# Cloudflare site is live. Delete this file together with the Netlify project.
-[build]
-  command = "npm run build"
-  publish = "dist/client"
-
-[build.environment]
-  NODE_VERSION = "22"
