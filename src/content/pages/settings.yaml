@@ -1,12 +1,12 @@
 email: hello@undulate.example
 instagram: https://www.instagram.com/
 hero:
-  headline: Events for companies that want more than a venue and a DJ.
+  headline: Event organization for companies that want more than a venue and a DJ.
   subline: >-
     undulate brings years of club culture, concept events and festival work to
     your company’s moments: curated, produced and genuinely cool.
   cta: Plan your company event
-  image: ../../assets/site/hero.png
+  image: ../../assets/site/hero/image.png
   imageAlt: Crowd at an undulate night (placeholder)
 pillars:
   production: >-
@@ -27,5 +27,7 @@ aboutTeaser: >-
   write.]
 closing:
   heading: Let’s make something people talk about.
-  text: Tell us about your event, your team and your budget, and we’ll take it from there.
+  text: >-
+    Tell us about your event, your team and your budget, and we’ll take it from
+    there.
 upcomingCount: 4
