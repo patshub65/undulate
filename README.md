@@ -64,7 +64,7 @@ Cloudflare keeps build-time and runtime variables apart, so they go in two place
 | `SITE_URL` | **Build → Build variables and secrets** | The live URL: the `workers.dev` address for now, then the final domain |
 | `PUBLIC_PLAUSIBLE_DOMAIN` | **Build → Build variables and secrets** | The domain as registered in Plausible |
 
-Build variables are fixed into the site when it builds, so redeploy after changing them. The same values as on Netlify work: copy them over.
+Build variables are fixed into the site when it builds, so redeploy after changing them.
 
 ### Keystatic (the editor at `/keystatic`)
 
@@ -90,7 +90,6 @@ The editor only works on the domains listed as callback URLs, so it doesn't work
 1. **Jasmin's account:** once she has sent her GitHub username, give it write access to this repo (**Settings → Collaborators → Add people**). She then follows [`docs/EDITING.md`](docs/EDITING.md).
 2. **Daily rebuild:** create a Cloudflare Deploy Hook (**Settings → Build → Deploy Hooks**, branch `main`) and POST to it once a day, for example from a scheduled GitHub Action, so that past events leave the "Coming up" strip. A small script on the page already hides past events between builds.
 3. **Domain:** add Jasmin's domain to Cloudflare and attach it to the Worker (**Settings → Domains & Routes → Add → Custom domain**). Then update `SITE_URL` and add the domain's callback URL to the GitHub App.
-4. **Netlify:** once the Cloudflare site works, delete the old Netlify project and `netlify.toml`.
 
 ## Compliance (Germany)
 

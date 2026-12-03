@@ -53,7 +53,6 @@ Each save goes live: the website updates about two minutes later.
 - **Homepage projects:** projects with **Feature on homepage** ticked appear on the homepage.
 - **Coming up:** add an event to a project with its date, and it appears in the homepage's "Coming up" list until the day has passed.
 - **Flyers:** they keep their shape and are never cropped. For photos, fill in **Description**: it's read aloud to blind visitors.
-- **Hero image:** the **Hero image** field in *Site settings & homepage* isn't shown on the current design. You can leave it.
 
 ## If something doesn't work
 

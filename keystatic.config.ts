@@ -174,8 +174,6 @@ export default config({
             headline: fields.text({ label: 'Headline (speaks to companies)' }),
             subline: fields.text({ label: 'Subline', multiline: true }),
             cta: fields.text({ label: 'Button label', defaultValue: 'Plan your company event' }),
-            image: siteImage('Hero image', 'From undulate’s own events.'),
-            imageAlt: fields.text({ label: 'Hero image description' }),
           },
           { label: 'Hero' },
         ),

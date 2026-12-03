@@ -73,8 +73,6 @@ const settings = defineCollection({
         headline: z.string(),
         subline: optText,
         cta: z.string().default('Plan your company event'),
-        image: image().nullish(),
-        imageAlt: optText,
       }),
       pillars: z.object({ production: optText, curation: optText }),
       companies: z.object({
