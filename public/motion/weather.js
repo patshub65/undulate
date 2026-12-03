@@ -112,8 +112,9 @@ void main() {
       vec2 tuv = (q + uPad) / (uWord.zw + 2.0 * uPad);
       float m = textureLod(uText, tuv, 1.6).r;
       float thr = 0.44 - clamp(a, -1.0, 1.0) * 0.2;
-      float w = max(fwidth(m), 0.02);
-      float ink = smoothstep(thr - w, thr + w, m);
+      // A fixed edge width: fwidth() here would be computed across the region's own border (half the pixel
+      // quad inside this branch, half outside) and draw flickering hairlines along its top and bottom.
+      float ink = smoothstep(thr - 0.06, thr + 0.06, m);
       vec3 inkCol = mix(uInk, uViolet, smoothstep(0.12, 0.55, a) * 0.6); // crests only
       c = mix(c, inkCol, ink);
     }
