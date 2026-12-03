@@ -2,7 +2,7 @@
 
 This guide is for Jasmin. It takes about 15 minutes, once. After that, you can change the website yourself.
 
-The editor is at **https://undulate.netlify.app/keystatic**. To use it, you need a free GitHub account with access to the website's files.
+The editor is at **https://undulate.patrickscocoon.workers.dev/keystatic**. To use it, you need a free GitHub account with access to the website's files.
 
 ## 1. Create a GitHub account
 
@@ -20,7 +20,7 @@ Patrick adds you to the website's files. You get an email from GitHub saying *"p
 
 ## 3. Log in to the editor
 
-1. Open **https://undulate.netlify.app/keystatic** and bookmark it.
+1. Open **https://undulate.patrickscocoon.workers.dev/keystatic** and bookmark it.
 2. Click **Log in with GitHub**.
 3. The first time, GitHub asks you to authorise **undulate Keystatic**. Click **Authorize**.
 
@@ -43,7 +43,7 @@ Each save goes live: the website updates about two minutes later.
 
 ## 5. Check your change
 
-1. Wait about two minutes, then open **https://undulate.netlify.app** and reload the page.
+1. Wait about two minutes, then open **https://undulate.patrickscocoon.workers.dev** and reload the page.
 2. Look at it on your phone too, because most visitors come from Instagram.
 3. If something looks wrong, change it back and save again. Nothing is ever lost: every save is kept, and Patrick can bring back any earlier version.
 
@@ -58,5 +58,4 @@ Each save goes live: the website updates about two minutes later.
 ## If something doesn't work
 
 - **You're logged in but see no content, or an error about access:** you haven't accepted the invitation yet (step 2), or you're logged in to a different GitHub account.
-- **You see a Netlify login page instead of the website:** tell Patrick.
 - **Save fails:** reload the page, log in again and save again.
