@@ -1,0 +1,7 @@
+// Cloudflare Worker settings. The Astro Cloudflare adapter fills in the rest (entry point, static assets,
+// bindings) at build time, into dist/server/wrangler.json, which `wrangler deploy` picks up.
+// Keystatic's secrets are not here: they are set in the Cloudflare dashboard (see README).
+{
+  "name": "undulate",
+  "compatibility_date": "2026-11-23"
+}

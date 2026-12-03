@@ -14,3 +14,7 @@ design/inspiration/**/*.mov
 design/inspiration/**/*.mp4
 # design check output
 previews/
+
+# Cloudflare
+.wrangler/
+.dev.vars

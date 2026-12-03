@@ -2,7 +2,7 @@
 
 This is the website for undulate, Jasmin's event production and curation company. The plan and all the decisions behind it are in [`docs/PLAN.md`](docs/PLAN.md). The rules for design variations are in [`docs/GENERATOR.md`](docs/GENERATOR.md), and the brief for the generator is [`docs/BRIEF.md`](docs/BRIEF.md). The generator itself is the design skill in [`.claude/skills/undulate-design/`](.claude/skills/undulate-design/SKILL.md), with references in [`design/inspiration/`](design/inspiration/README.md).
 
-**Stack:** Astro (static) · Keystatic (browser editor at `/keystatic`) · Netlify · Plausible
+**Stack:** Astro (static) · Keystatic (browser editor at `/keystatic`) · Cloudflare Workers · Plausible
 
 ## Develop
 
@@ -33,28 +33,38 @@ npm run dev
 
 Content status: **bananas are berries** and **Future Boutique** are real series (their flyers are real; the write-ups are placeholders). The other three projects are fictional samples, marked `[Sample project]`, to be replaced by Jasmin's 4 to 6 launch projects. All other images are placeholders.
 
-## Deploy (Netlify)
+## Deploy (Cloudflare)
 
-The site is the Netlify project **`undulate`** (https://undulate.netlify.app). It is linked to this repo and builds from `netlify.toml`.
+The site is the Cloudflare Worker **`undulate`** on the Workers Free plan, connected to this repo with Workers Builds. The pages are static files, which Cloudflare serves free and without limit; only the Keystatic editor (`/keystatic` and `/api/keystatic`) runs as Worker code, within the free plan's 100,000 requests a day. Cloudflare adds no badge. Settings live in `astro.config.mjs` (the Cloudflare adapter) and `wrangler.jsonc`; the adapter writes the full Worker config into `dist/server/wrangler.json` at build time.
 
-- **Production branch:** `main`. Every commit to `main`, including each save in Keystatic, rebuilds the live site.
-- **Deploy previews:** every pull request gets a preview at `https://deploy-preview-<PR number>--undulate.netlify.app`. Design variants are reviewed this way: open a **draft** PR from the design branch into `main` and don't merge it.
-- **Why the repo is public:** on Netlify's free plan, a private repo only builds commits whose author is a member of the Netlify team. That blocked previews of commits made by Claude and would block Jasmin's Keystatic edits. If the repo goes private again, every commit author needs a seat on the Netlify team.
+- **Production branch:** `main`. Every commit to `main`, including each save in Keystatic, rebuilds the live site in about two minutes.
+- **Previews:** every other branch and pull request gets a Preview URL, `<preview-name>-undulate.<subdomain>.workers.dev`, which Cloudflare posts on the pull request. Design variants are reviewed this way: open a **draft** PR from the design branch into `main` and don't merge it. The editor doesn't work on Preview URLs (see below).
+- **Images** are resized at build time (`imageService: 'compile'`), so no paid image service is involved.
+- **`npm run dev`** runs without the adapter, in plain Node, because Keystatic's local mode writes files to disk. `npm run build` then `npm run preview` runs the real Cloudflare runtime locally; put the Keystatic secrets in a `.dev.vars` file (git-ignored) to test the editor's login there.
+
+### Set up Cloudflare (once)
+
+1. Create a free account at https://dash.cloudflare.com/sign-up.
+2. Go to **Workers & Pages → Create application**, choose **GitHub**, authorise Cloudflare, and pick `patshub65/undulate`.
+3. Configure the project: **Project name** `undulate` (it must match `name` in `wrangler.jsonc`), **Build command** `npm run build`, **Deploy command** `npx wrangler deploy` (the default). Then **Save and Deploy**.
+4. Note the live address it shows: `https://undulate.<your-subdomain>.workers.dev`.
+5. Add the variables below, then redeploy (**Deployments**, or push a commit).
+6. Add the new callback URL to the GitHub App (see Keystatic below).
 
 ### Environment variables
 
-Set these in Netlify under **Site configuration → Environment variables**, with all scopes:
+Cloudflare keeps build-time and runtime variables apart, so they go in two places in the Worker's **Settings**:
 
-| Variable | Value |
-|---|---|
-| `SITE_URL` | The live URL: `https://undulate.netlify.app` for now, then the final domain |
-| `PUBLIC_PLAUSIBLE_DOMAIN` | The domain as registered in Plausible |
-| `KEYSTATIC_GITHUB_CLIENT_ID` | From the GitHub App (see below) |
-| `KEYSTATIC_GITHUB_CLIENT_SECRET` | From the GitHub App |
-| `KEYSTATIC_SECRET` | Any long random string (40+ characters) |
-| `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | The GitHub App's slug, the `<slug>` in `github.com/apps/<slug>` |
+| Variable | Where | Value |
+|---|---|---|
+| `KEYSTATIC_GITHUB_CLIENT_ID` | **Variables and Secrets** (runtime), as a *Secret* | From the GitHub App (see below) |
+| `KEYSTATIC_GITHUB_CLIENT_SECRET` | **Variables and Secrets**, as a *Secret* | From the GitHub App |
+| `KEYSTATIC_SECRET` | **Variables and Secrets**, as a *Secret* | Any long random string (40+ characters) |
+| `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | **Build → Build variables and secrets** | The GitHub App's slug, the `<slug>` in `github.com/apps/<slug>` |
+| `SITE_URL` | **Build → Build variables and secrets** | The live URL: the `workers.dev` address for now, then the final domain |
+| `PUBLIC_PLAUSIBLE_DOMAIN` | **Build → Build variables and secrets** | The domain as registered in Plausible |
 
-`PUBLIC_` variables are fixed at build time, so trigger a new deploy after changing them (**Deploys → Trigger deploy**).
+Build variables are fixed into the site when it builds, so redeploy after changing them. The same values as on Netlify work: copy them over.
 
 ### Keystatic (the editor at `/keystatic`)
 
@@ -67,20 +77,20 @@ Production builds store content in GitHub, and local dev edits the files on disk
    - **Webhook:** off.
    - **Repository permissions:** Contents *Read and write*, Pull requests *Read and write*.
    - **Where it can be installed:** only on this account.
-2. On the app page, copy the **Client ID**, generate a **client secret** and note the **slug**. Put them in the Netlify variables above.
+2. On the app page, copy the **Client ID**, generate a **client secret** and note the **slug**. Put them in the Cloudflare variables above.
 3. Under **Install App**, install it on this repo only.
-4. Trigger a deploy. Then open `https://<live domain>/keystatic` and log in with GitHub. A save commits to `main`, and Netlify rebuilds.
+4. Redeploy. Then open `https://<live domain>/keystatic` and log in with GitHub. A save commits to `main`, and Cloudflare rebuilds.
 
-The editor only works on the domains listed as callback URLs, so it doesn't work on deploy-preview links.
+The editor only works on the domains listed as callback URLs, so it doesn't work on Preview URLs.
 
 **Jasmin's step-by-step guide,** from creating a GitHub account to editing and checking the site: [`docs/EDITING.md`](docs/EDITING.md).
 
 ### Before Jasmin uses it, and before launch
 
-1. **Visitor access:** Netlify protects new projects with a Netlify team login. Turn it off for production under **Site configuration → Access & security → Visitor access**. Otherwise Jasmin and the public can't open the site.
-2. **Jasmin's account:** once she has sent her GitHub username, give it write access to this repo (**Settings → Collaborators → Add people**). She then follows [`docs/EDITING.md`](docs/EDITING.md).
-3. **Daily rebuild:** create a Netlify build hook and call it once a day, for example from a scheduled GitHub Action, so that past events leave the "Coming up" strip. A small script on the page already hides past events between builds.
-4. **Domain:** point Jasmin's domain at Netlify (**Domain management**). Then update `SITE_URL` and add the domain's callback URL to the GitHub App.
+1. **Jasmin's account:** once she has sent her GitHub username, give it write access to this repo (**Settings → Collaborators → Add people**). She then follows [`docs/EDITING.md`](docs/EDITING.md).
+2. **Daily rebuild:** create a Cloudflare Deploy Hook (**Settings → Build → Deploy Hooks**, branch `main`) and POST to it once a day, for example from a scheduled GitHub Action, so that past events leave the "Coming up" strip. A small script on the page already hides past events between builds.
+3. **Domain:** add Jasmin's domain to Cloudflare and attach it to the Worker (**Settings → Domains & Routes → Add → Custom domain**). Then update `SITE_URL` and add the domain's callback URL to the GitHub App.
+4. **Netlify:** once the Cloudflare site works, delete the old Netlify project and `netlify.toml`.
 
 ## Compliance (Germany)
 
