@@ -1,52 +1,48 @@
 ---
-import { Image } from 'astro:assets';
-import { getPillars, getSettings, mailto } from '../../lib/content';
+import { getSettings, mailto } from '../../lib/content';
 const { email, hero } = await getSettings();
-const pillars = await getPillars();
 ---
-<section class="hero">
-  <div class="hero__headline cell cell--l cell--r">
-    <h1>{hero.headline}</h1>
-  </div>
-  {hero.subline && <div class="hero__subline cell"><p>{hero.subline}</p></div>}
-  <a class="hero__cta fill cell cell--r" href={mailto(email, 'Company event enquiry')} data-track="Email Click" data-track-location="hero">
-    <span class="label">{email}</span>
-    <span class="fill__word">{hero.cta}</span>
-  </a>
-  {hero.image && (
-    <div class="hero__photo">
-      <Image src={hero.image} alt={hero.imageAlt ?? ''} widths={[700, 1200, 1800]} sizes="(min-width: 60rem) 42vw, 100vw" loading="eager" fetchpriority="high" />
+<section class="hero" data-hero>
+  <div class="hero__grid field wrap">
+    <h1 class="hero__usp">{hero.headline}</h1>
+    {/* The wordmark. weather.js (public/motion/) redraws it in the page's WebGL canvas, where the pointer sends
+        ripples through it and scrolling flattens it into a waveform. Without WebGL it stays as this text. */}
+    <p class="hero__mark" data-wordmark>undulate</p>
+    <div class="hero__foot">
+      {hero.subline && <p class="hero__subline">{hero.subline}</p>}
+      <a class="button" href={mailto(email, 'Company event enquiry')} data-track="Email Click" data-track-location="hero">{hero.cta}</a>
     </div>
-  )}
-  <ul class="hero__index cell cell--r">
-    {pillars.map((p) => (
-      <li><a href="#services"><span class="label">{p.specialties.length} specialties</span><span class="hero__pillar">{p.name}</span></a></li>
-    ))}
-  </ul>
+  </div>
 </section>
 <style>
-  .hero { display: grid; border-top: var(--line); border-bottom: var(--line); }
-  .hero > * + * { border-top: var(--line); }
-  /* The grainy gradient: one full-width strip, sand running into lilac, behind the headline. */
-  .hero__headline { background: var(--grain), linear-gradient(100deg, var(--color-bg) 0%, var(--color-bg) 30%, #d6c6f3 78%, #c3a6ff 100%); background-blend-mode: soft-light, normal; }
-  .hero h1 { font-size: var(--d-lg); max-width: 17em; }
-  .hero__subline p { font-size: 1.125rem; line-height: 1.5rem; margin: 0; max-width: 30rem; }
-  .hero__cta { min-height: 6.5rem; }
-  .hero__photo img { width: 100%; height: 14rem; object-fit: cover; }
-  .hero__index { display: none; }
+  /* Corner layout: the logo and nav sit in the header's top corners, the headline to companies sits off centre at the top,
+     the wordmark fills the middle, and the subline and button take the bottom corners. */
+  .hero__grid {
+    min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; row-gap: var(--space-5);
+    padding-top: 6.5rem; padding-bottom: var(--space-5);
+    /* Fallback field, shown only when the WebGL weather can't run. */
+    --fade: var(--fade-down);
+    --field:
+      radial-gradient(80% 40% at 0% 0%, rgb(242 160 223 / 0.85) 0%, rgb(242 160 223 / 0) 100%),
+      radial-gradient(60% 40% at 100% 20%, rgb(184 147 255 / 0.9) 0%, rgb(184 147 255 / 0) 100%),
+      radial-gradient(60% 30% at 0% 100%, rgb(51 245 188 / 0.35) 0%, rgb(51 245 188 / 0) 100%);
+  }
+  /* The corner texts share one style (lead, text face): the wordmark is the hero's only display type. */
+  .hero__usp, .hero__subline { font: var(--t-lead); margin: 0; }
+  .hero__usp { max-width: 20rem; text-wrap: balance; }
+  /* Sized so the word spans the text column: Syne 600 at this tracking sets "undulate" about 4.15em wide. */
+  .hero__mark {
+    align-self: center; justify-self: center; margin: 0;
+    font-family: var(--font-display); font-weight: 600; line-height: 1; letter-spacing: -0.05em; white-space: nowrap;
+    font-size: calc((100vw - 2 * var(--gutter)) / 4.2);
+  }
+  .hero__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-5); }
+  .hero__subline { max-width: 22rem; }
   @media (min-width: 60rem) {
-    .hero { grid-template-columns: 5fr 4fr 3fr; grid-template-rows: auto auto 1fr; }
-    .hero > * + * { border-top: 0; }
-    .hero__headline { grid-column: 1 / -1; padding-block: var(--space-6); border-bottom: var(--line); }
-    .hero__photo { grid-column: 1; grid-row: 2 / span 2; }
-    .hero__photo img { height: 100%; min-height: 26rem; }
-    .hero__subline { grid-column: 2; grid-row: 2 / span 2; border-left: var(--line); }
-    .hero__subline p { font-size: 1.5rem; line-height: 2rem; }
-    .hero__cta { grid-column: 3; grid-row: 2; border-left: var(--line); min-height: 13rem; }
-    .hero__index { display: block; grid-column: 3; grid-row: 3; border-left: var(--line); border-top: var(--line); }
-    .hero__index li + li { margin-top: var(--space-3); }
-    .hero__index a { display: grid; text-decoration: none; }
-    .hero__pillar { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.5rem; }
-    .hero__index a:hover .hero__pillar { text-decoration: underline; text-decoration-thickness: 2px; }
+    .hero__grid { padding-top: 4rem; padding-bottom: 4rem; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-4); }
+    /* Same top line as the logo and nav, starting a quarter in. */
+    .hero__usp { grid-column: 4 / span 5; max-width: 24rem; }
+    .hero__mark, .hero__foot { grid-column: 1 / -1; }
+    .hero__subline { max-width: 28rem; }
   }
 </style>

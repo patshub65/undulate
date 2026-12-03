@@ -4,20 +4,22 @@ import { getFeaturedProjects } from '../../lib/content';
 const projects = await getFeaturedProjects();
 ---
 {projects.length > 0 && (
-  <section class="featured" aria-labelledby="featured-heading">
+  <section class="featured wrap" aria-labelledby="featured-heading">
     <div class="featured__head">
-      <h2 id="featured-heading" class="label">Selected projects</h2>
-      <a class="label" href="/projects/">All projects</a>
+      <h2 id="featured-heading" class="kicker">Selected projects</h2>
+      <a class="more" href="/projects/">All projects</a>
     </div>
-    <div class="featured__list">
+    <div class="mosaic">
       {projects.map((p) => <ProjectCard project={p} />)}
     </div>
   </section>
 )}
 <style>
-  .featured { margin-top: var(--space-6); border-bottom: var(--line); }
-  .featured__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding: 0 var(--gutter) var(--space-3); }
-  .featured__head h2 { font-weight: 700; }
-  .featured__head a:hover { background: var(--palette-yellow); }
-  @media (min-width: 60rem) { .featured { margin-top: var(--space-7); } }
+  .featured { padding-block: var(--space-6); }
+  .featured__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-5); }
+  .featured :global(.pc__summary) { display: none; }
+  @media (min-width: 60rem) {
+    .featured { padding-block: var(--space-7); }
+    .featured :global(.pc__summary) { display: block; }
+  }
 </style>
