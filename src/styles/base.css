@@ -1,4 +1,4 @@
-/* Blockwork: the grid is drawn. Cells share one ink line; some are filled. */
+/* Grain: quiet pages between gradient fields. No rules; air and offsets do the separating. */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -7,35 +7,34 @@ body {
   -webkit-font-smoothing: antialiased; hyphens: manual;
 }
 img { max-width: 100%; height: auto; display: block; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; line-height: 1.1; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wrap: balance; }
 p { margin: 0 0 var(--space-3); }
 ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
-:focus-visible { outline: 3px solid var(--palette-violet); outline-offset: -3px; }
-::selection { background: var(--palette-yellow); color: var(--palette-ink); }
+:focus-visible { outline: 2px solid var(--palette-violet); outline-offset: 3px; }
+::selection { background: var(--palette-lilac); color: var(--palette-ink); }
 
-/* A cell: padded, and flush with the page edge where it meets it. */
-.cell { padding: var(--pad) var(--gutter); }
-@media (min-width: 60rem) {
-  .cell { padding: var(--pad); }
-  .cell--l { padding-left: var(--gutter); }
-  .cell--r { padding-right: var(--gutter); }
-}
-.label { font-family: var(--font-display); font-weight: 400; font-size: var(--text-xs); line-height: 1.5rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 0; }
+.wrap { padding-inline: var(--gutter); }
+/* A gradient field carries its grain in a layer of its own, so text stays clean. */
+.field { position: relative; isolation: isolate; }
+.field::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--grain); mix-blend-mode: soft-light; opacity: 0.55; pointer-events: none; }
+.kicker { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.5rem; margin: 0; }
+.date { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.5rem; }
 .muted { color: var(--color-text-muted); }
-/* A button is a filled cell with a line around it. */
 .button {
-  display: inline-block; padding: 1rem 1.5rem; background: var(--color-brand); color: var(--color-brand-contrast); border: var(--line);
-  font-family: var(--font-display); font-weight: 700; font-size: var(--text-xs); line-height: 1.5rem; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none;
-  transition: background-color 500ms var(--ease-paper), color 500ms var(--ease-paper);
+  display: inline-block; padding: 1rem 1.75rem; border-radius: 999px; background: var(--color-brand); color: var(--color-brand-contrast);
+  font-weight: 600; font-size: 1rem; line-height: 1.5rem; text-decoration: none;
+  transition: background-color 500ms var(--ease-paper);
 }
-.button:hover { background: var(--palette-ink); color: var(--palette-yellow); transition-duration: 120ms; }
-.fill { display: grid; align-content: space-between; gap: var(--space-4); background: var(--palette-yellow); color: var(--palette-ink); text-decoration: none; transition: background-color 500ms var(--ease-paper), color 500ms var(--ease-paper); }
-.fill:hover { background: var(--palette-ink); color: var(--palette-yellow); transition-duration: 120ms; }
-.fill__word { font-family: var(--font-display); font-weight: 700; font-size: var(--d-sm); line-height: 1.2; }
+.button:hover { background: var(--palette-ink); transition-duration: 120ms; }
+.button--ink { background: var(--palette-ink); }
+.button--ink:hover { background: var(--palette-violet); }
+.more { font-weight: 600; text-decoration: underline; text-decoration-color: var(--palette-violet); text-decoration-thickness: 2px; }
+.more:hover { color: var(--palette-violet); }
 .prose { max-width: 36rem; font-size: 1.125rem; line-height: 2rem; }
-.prose h2 { font-size: 1.5rem; line-height: 2rem; margin: var(--space-5) 0 var(--space-3); }
-.plain { padding: var(--space-6) var(--gutter) var(--space-7); border-top: var(--line); }
-.plain h1 { font-size: var(--d-md); margin-bottom: var(--space-5); }
+.prose h2 { font-size: 1.75rem; line-height: 2rem; margin: var(--space-5) 0 var(--space-3); }
+.plain { padding: 9rem var(--gutter) var(--space-7); }
+.plain h1 { font-size: var(--d-lg); line-height: 1.05; margin-bottom: var(--space-5); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
+.visually-hidden:focus-visible { position: fixed; top: 8px; left: 8px; z-index: 100; width: auto; height: auto; clip: auto; padding: 0.75rem 1rem; background: var(--palette-ink); color: #fff; outline: 2px solid #fff; outline-offset: -4px; }
