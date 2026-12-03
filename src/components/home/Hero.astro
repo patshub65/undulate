@@ -27,10 +27,9 @@ const { email, hero } = await getSettings();
       radial-gradient(60% 40% at 100% 20%, rgb(184 147 255 / 0.9) 0%, rgb(184 147 255 / 0) 100%),
       radial-gradient(60% 30% at 0% 100%, rgb(51 245 188 / 0.35) 0%, rgb(51 245 188 / 0) 100%);
   }
-  .hero__usp {
-    font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 2rem;
-    letter-spacing: -0.02em; max-width: 20rem; text-wrap: balance;
-  }
+  /* The corner texts share one style (lead, text face): the wordmark is the hero's only display type. */
+  .hero__usp, .hero__subline { font: var(--t-lead); margin: 0; }
+  .hero__usp { max-width: 20rem; text-wrap: balance; }
   /* Sized so the word spans the text column: Syne 600 at this tracking sets "undulate" about 4.15em wide. */
   .hero__mark {
     align-self: center; justify-self: center; margin: 0;
@@ -38,12 +37,12 @@ const { email, hero } = await getSettings();
     font-size: calc((100vw - 2 * var(--gutter)) / 4.2);
   }
   .hero__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-5); }
-  .hero__subline { font-size: 1.125rem; line-height: 1.75rem; max-width: 22rem; margin: 0; }
+  .hero__subline { max-width: 22rem; }
   @media (min-width: 60rem) {
     .hero__grid { padding-top: 4rem; padding-bottom: 4rem; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-4); }
     /* Same top line as the logo and nav, starting a quarter in. */
     .hero__usp { grid-column: 4 / span 5; max-width: 24rem; }
     .hero__mark, .hero__foot { grid-column: 1 / -1; }
-    .hero__subline { font-size: 1.25rem; line-height: 2rem; max-width: 28rem; }
+    .hero__subline { max-width: 28rem; }
   }
 </style>

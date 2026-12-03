@@ -3,12 +3,12 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--color-bg); color: var(--color-text);
-  font-family: var(--font-body); font-size: 1.125rem; line-height: 1.75rem;
+  font: var(--t-body);
   -webkit-font-smoothing: antialiased; hyphens: manual;
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wrap: balance; letter-spacing: var(--track-d); }
+h1, h2, h3 { font: var(--t-d3); letter-spacing: var(--track-d3); margin: 0; text-wrap: balance; }
 p { margin: 0 0 var(--space-3); }
 ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 :focus-visible { outline: 2px solid var(--palette-violet); outline-offset: 3px; }
@@ -22,29 +22,29 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .field::before { z-index: -2; background: var(--field, none); }
 .field::after { z-index: -1; background: var(--grain); mix-blend-mode: soft-light; opacity: 0.24; }
 /* Labels: small tracked capitals in Syne. */
-.label { font-family: var(--font-label); font-weight: 500; font-size: 0.875rem; line-height: 1.5rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-label); }
+.label { font: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-label); }
 .field .kicker, .field .label { color: var(--color-text); }
 
-.kicker { font-family: var(--font-label); font-weight: 500; font-size: 0.875rem; line-height: 1.5rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-label); margin: 0; }
-.date { font-family: var(--font-label); letter-spacing: 0.02em; font-size: var(--text-xs); line-height: 1.5rem; color: var(--color-label); }
+.kicker { font: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-label); margin: 0; }
+.date { font: var(--t-small); color: var(--color-label); }
 .muted { color: var(--color-text-muted); }
 .button {
   display: inline-block; padding: 1rem 1.75rem; border-radius: 999px; background: var(--color-brand); color: var(--color-brand-contrast);
-  font-family: var(--font-label); font-weight: 500; font-size: 1rem; line-height: 1.5rem; text-decoration: none;
+  font: var(--t-small); text-decoration: none;
   transition: background-color 500ms var(--ease-paper);
 }
 .button:hover { background: var(--palette-ink); transition-duration: 120ms; }
 .button--ink { background: var(--palette-ink); }
 .button--ink:hover { background: var(--palette-violet); }
-.more { font-family: var(--font-label); font-weight: 500; text-decoration: underline; text-decoration-color: var(--palette-violet); text-decoration-thickness: 2px; transition: color 500ms var(--ease-paper); }
+.more { text-decoration: underline; text-decoration-color: var(--palette-violet); text-decoration-thickness: 2px; transition: color 500ms var(--ease-paper); }
 .more:hover { color: var(--palette-violet); transition-duration: 120ms; }
 .prose a { text-decoration-color: var(--palette-violet); }
 .prose a:hover { color: var(--palette-violet); }
-.prose { max-width: 36rem; font-size: 1.125rem; line-height: 2rem; }
-.prose h2 { font-size: 1.75rem; line-height: 2rem; margin: var(--space-5) 0 var(--space-3); }
+.prose { max-width: 36rem; }
+.prose h2 { font: var(--t-d3); letter-spacing: var(--track-d3); margin: var(--space-5) 0 var(--space-3); }
 .plain { padding: 9rem var(--gutter) var(--space-7); }
-.plain h1 { font-size: var(--d-lg); line-height: 1.05; margin-bottom: var(--space-5); }
-.plain h2 { font-size: 1.5rem; }
+.plain h1 { font: var(--t-d2); letter-spacing: var(--track-d2); margin-bottom: var(--space-5); }
+.plain h2 { font: var(--t-d3); letter-spacing: var(--track-d3); }
 /* The mosaic (from the reference): photos at 0 radius, no shadow, overlapping their neighbours in an uneven layout.
    Only photos overlap photos; each card's words keep to the part of the column no other photo reaches.
    Counted over visible cards, so the filters on /projects/ keep the pattern. */

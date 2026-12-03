@@ -1,53 +1,52 @@
 ---
-import { getPillars, getSettings, projectsUrl } from '../../lib/content';
+import { getPillars, getProjects, getSettings, projectsUrl } from '../../lib/content';
 const pillars = await getPillars();
+const projects = await getProjects();
 const { pillars: intros } = await getSettings();
-// Footnote numbers run on across both pillars.
-let n = 0;
-const numbered = pillars.map((p) => ({ ...p, specialties: p.specialties.map((s) => ({ s, n: ++n })) }));
+// How many projects use each specialty: the fact each row carries on its right.
+const count = (id: string) => projects.filter((p) => p.data.specialties.some((r) => r.id === id)).length;
 ---
-<section class="pillars field wrap" id="services" aria-labelledby="services-heading">
-  <h2 id="services-heading" class="visually-hidden">Services</h2>
-  {numbered.map((pillar) => (
+<section class="pillars wrap" id="services" aria-labelledby="services-heading">
+  <h2 id="services-heading" class="pillars__label label">Services</h2>
+  {pillars.map((pillar) => (
     <article class="pillar" data-reveal>
-      <h3 class="kicker"><a href={projectsUrl({ pillar: pillar.id })} data-track="Pillar Click" data-track-label={pillar.name}>{pillar.name}</a></h3>
-      {intros[pillar.id] && <p class="pillar__intro">{intros[pillar.id]}</p>}
-      <p class="pillar__line">
-        {pillar.specialties.map(({ s, n }, i) => (
-          <><a href={projectsUrl({ specialty: s.id })} data-track="Specialty Click" data-track-label={s.data.name}>{s.data.name}</a><sup>{n}</sup>{i < pillar.specialties.length - 1 ? ', ' : '.'}</>
-        ))}
-      </p>
-      <ol class="pillar__notes">
-        {pillar.specialties.map(({ s, n }) => s.data.description && (
-          <li><span class="date">{n}</span><span>{s.data.description}</span></li>
-        ))}
-      </ol>
+      <h3 class="pillar__name label"><a href={projectsUrl({ pillar: pillar.id })} data-track="Pillar Click" data-track-label={pillar.name}>{pillar.name}</a></h3>
+      <div class="pillar__body">
+        {intros[pillar.id] && <p class="pillar__intro">{intros[pillar.id]}</p>}
+        <ul class="pillar__list">
+          {pillar.specialties.map((s) => {
+            const n = count(s.id);
+            return (
+              <li>
+                <a href={projectsUrl({ specialty: s.id })} data-track="Specialty Click" data-track-label={s.data.name}>{s.data.name}</a>
+                {n > 0 && <span class="muted">{n} {n === 1 ? 'project' : 'projects'}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </article>
   ))}
 </section>
 <style>
-  /* Two faint fields, orchid by the first pillar and yellow by the second, each fading out on all sides. */
-  .pillars {
-    padding-top: var(--space-7); padding-bottom: var(--space-6); display: grid; gap: var(--space-6);
-    /* Sized in rem and placed inside the section, so each field has faded to nothing before the section's edge. */
-    --field: radial-gradient(28rem 18rem at 90% 22rem, rgb(242 160 223 / 0.55), rgb(242 160 223 / 0) 100%), radial-gradient(26rem 16rem at 0% calc(100% - 20rem), rgb(242 216 51 / 0.38), rgb(242 216 51 / 0) 100%);
-    --fade: radial-gradient(28rem 18rem at 90% 22rem, #000, transparent 100%), radial-gradient(26rem 16rem at 0% calc(100% - 20rem), #000, transparent 100%);
-  }
-  .pillar h3 a { text-decoration: none; }
-  .pillar h3 a:hover { color: var(--palette-violet); }
-  .pillar__intro { max-width: 26rem; margin: var(--space-2) 0 var(--space-4); color: var(--color-text-muted); }
-  .pillar__line { font-family: var(--font-display); font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem); line-height: 1.16; letter-spacing: var(--track-d); margin-bottom: var(--space-5); text-wrap: balance; }
-  .pillar__line a { text-decoration: none; transition: color 500ms var(--ease-paper); }
-  .pillar__line a:hover { color: var(--palette-violet); transition-duration: 120ms; }
-  .pillar__line sup { font-family: var(--font-label); font-size: max(0.26em, 0.875rem); vertical-align: 0.9em; margin-left: 0.1em; letter-spacing: 0; line-height: 0; }
-  @media (min-width: 60rem) { sup { vertical-align: 1.8em; } }
-  .pillar__notes { display: grid; gap: var(--space-3) var(--space-5); max-width: 44rem; }
-  .pillar__notes li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); color: var(--color-text-muted); }
-  .pillar__notes .date { padding-top: 0.125rem; }
+  /* A grid like the reference: the section label in the first columns, each pillar's name in a label column,
+     its intro and specialties in the content column. Two styles only: label and lead. */
+  .pillars { display: grid; gap: var(--space-6); padding-block: var(--space-7) var(--space-6); }
+  .pillar { display: grid; gap: var(--space-3); }
+  .pillar__name a { text-decoration: none; }
+  .pillar__name a:hover { color: var(--palette-violet); }
+  .pillar__intro, .pillar__list { font: var(--t-lead); }
+  .pillar__intro { max-width: 30rem; margin: 0 0 var(--space-4); }
+  .pillar__list li { display: flex; justify-content: space-between; gap: var(--space-4); }
+  .pillar__list a { text-decoration: none; transition: color 500ms var(--ease-paper); }
+  .pillar__list a:hover { color: var(--palette-violet); transition-duration: 120ms; }
   @media (min-width: 60rem) {
-    .pillars { padding-top: 16rem; padding-bottom: var(--space-7); gap: var(--space-7); }
-    .pillar { max-width: 62%; }
-    .pillar:nth-child(odd) { margin-left: 30%; max-width: 70%; }
-    .pillar__notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pillars { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-4); row-gap: var(--space-7); padding-block: var(--space-7); }
+    .pillars__label { grid-column: 1 / span 3; grid-row: 1; }
+    /* Nine columns of the same width as the section's, so every pillar lines up on one grid. */
+    .pillar { grid-column: 4 / -1; grid-template-columns: repeat(9, minmax(0, 1fr)); column-gap: var(--space-4); }
+    .pillars__label + .pillar { grid-row: 1; }
+    .pillar__name { grid-column: 1 / span 3; }
+    .pillar__body { grid-column: 4 / span 5; }
   }
 </style>

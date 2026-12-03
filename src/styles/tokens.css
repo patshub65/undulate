@@ -38,7 +38,19 @@
 
   --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Redaction', Georgia, serif;
-  --font-label: 'Syne', ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-body);
+
+  /* Type rules: two families, seven styles, nothing else (the logo and the hero wordmark aside).
+     Display, Syne: headings only. Text, Redaction: everything else, from the hero's corner text to nav, buttons and labels.
+     Every text rule sets `font: var(--t-…)`; the d-styles add their tracking. See "Type rules" in the design skill. */
+  --t-d1: 400 clamp(2.5rem, 0.8rem + 7vw, 8rem)/1 var(--font-display);           /* a page's one giant heading */
+  --t-d2: 400 clamp(2rem, 1.1rem + 3.8vw, 4.25rem)/1.05 var(--font-display);     /* section headings, big list items */
+  --t-d3: 400 clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem)/1.15 var(--font-display);    /* card titles, names */
+  --t-lead: 400 1.25rem/2rem var(--font-body);                                   /* intros, the hero's corner text */
+  --t-body: 400 1.125rem/1.75rem var(--font-body);                               /* running text */
+  --t-small: 400 1rem/1.5rem var(--font-body);                                   /* nav, buttons, dates, captions */
+  --t-label: 400 0.875rem/1.5rem var(--font-body);                               /* labels: capitals, tracked (.label) */
+  --track-d1: -0.05em; --track-d2: -0.045em; --track-d3: -0.035em;
 
   --text-xs: 0.875rem;
   --text-sm: 1rem;

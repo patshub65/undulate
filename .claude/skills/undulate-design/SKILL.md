@@ -37,6 +37,24 @@ Its starting point is the design skill from Ladenkit, a sibling project that bui
 - **Series colours** come from content (`--project-accent`), never from the variation.
 - A useful reference value from Ladenkit, not a default: hairlines as `color-mix(in oklab, var(--ink) 14%, var(--paper))` at 1px; labels 13px, weight 500, tracking .16em, capitals; body 16px, prose 18px.
 
+## Type rules
+
+Two families, seven styles, set as tokens in `src/styles/tokens.css`. Every text rule uses `font: var(--t-…)`; no one-off sizes, weights or faces. *(undulate r3)*
+
+| Style | Face | Use |
+|---|---|---|
+| `--t-d1` | Syne 400, 2.5 to 8rem | a page's one giant heading (closing, project title, index, about contact) |
+| `--t-d2` | Syne 400, 2 to 4.25rem | section headings, big list items (formats, process steps, first upcoming event) |
+| `--t-d3` | Syne 400, 1.5 to 2.5rem | card titles, names, the default for h1 to h3 |
+| `--t-lead` | Redaction 400, 20/32 | intros and the hero's corner text |
+| `--t-body` | Redaction 400, 18/28 | running text |
+| `--t-small` | Redaction 400, 16/24 | nav, buttons, dates, captions, pills, footer |
+| `--t-label` | Redaction 400, 14/24, capitals, tracking .12em | labels (`.label`, `.kicker`) |
+
+- **Display face for headings only.** Syne never sets a paragraph, a label, a button or a nav link. The logo and the hero wordmark are the only exceptions (Syne 600).
+- **Texts that sit side by side share a style.** The hero's top and bottom corner texts are both lead. Two faces in one hero read as a mistake.
+- **A section uses two or three styles at most:** usually a label, one display size and lead or body.
+
 ## Process
 
 ### The two rounds
@@ -194,3 +212,9 @@ Grain refined two ways. **B, Mosaic wins** and goes to `main` after a motion pas
 - **B Mosaic:** picked. Before merge, the hero takes its cues from propagande.studio's first screen: a grainy, blurred field of slow shapes, text in the corners with the headline off centre and left-aligned, and a giant wordmark. The wordmark is not copied from their scroll dissolve. It ripples like sound from the cursor ("undulate" comes from soundwaves) and flattens into a waveform as the hero leaves.
 - **Hero photo:** removed from the hero by Patrick's decision; imagery starts below it.
 - **The field moves on every page,** not only in the hero: one fixed canvas behind the whole site (`public/motion/weather.js`).
+- **Motion pass, first review (2026-12-03):** good start. Cut or changed:
+  - The hero's top and bottom texts were in two faces. This led to the type rules above.
+  - Ripples came too often and moved too fast. They are now one ring per 0.7s while hovering, a slow pulse every 9 to 14s when idle, and slower, longer-lived rings.
+  - A thin line crossed the page: the seam where the field repeats. The field now counts its neighbouring tiles.
+  - The services section had no grid, three text styles and too much text. It is now a 12-column grid: section label, pillar label, then intro and specialties with project counts on the right, in label and lead only. The specialty descriptions are gone from the homepage.
+  - The field had five colours, moved too little and had too little grain. It now has two colours (lilac and violet), glowing strands where drifting Voronoi cells meet (as on propagande.studio), faster drift, and heavier grain in the glow.

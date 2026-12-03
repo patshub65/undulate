@@ -80,10 +80,10 @@ const hasWriteup = project.body?.trim();
       linear-gradient(180deg, color-mix(in oklab, var(--a) 28%, var(--color-bg)) 0%, color-mix(in oklab, var(--a) 16%, var(--color-bg)) 100%);
   }
   .project__logo { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; margin-bottom: var(--space-3); }
-  .project__header h1 { font-size: clamp(2.25rem, 0.9rem + 6.6vw, 7.5rem); line-height: 1; letter-spacing: var(--track-xl); margin: var(--space-3) 0 var(--space-4); max-width: 9em; }
-  .project__summary { font-size: 1.25rem; line-height: 2rem; max-width: 36rem; margin-bottom: var(--space-4); }
+  .project__header h1 { font: var(--t-d1); letter-spacing: var(--track-d1); margin: var(--space-3) 0 var(--space-4); max-width: 9em; }
+  .project__summary { font: var(--t-lead); max-width: 36rem; margin-bottom: var(--space-4); }
   .project__pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .project__pills a { display: block; padding: 0.25rem 1rem; font-family: var(--font-label); font-weight: 500; border: 1px solid var(--palette-ink); border-radius: 999px; text-decoration: none; font-size: var(--text-xs); line-height: 1.5rem; transition: background-color 500ms var(--ease-paper), color 500ms var(--ease-paper); }
+  .project__pills a { display: block; padding: 0.25rem 1rem; font: var(--t-small); border: 1px solid var(--palette-ink); border-radius: 999px; text-decoration: none; transition: background-color 500ms var(--ease-paper), color 500ms var(--ease-paper); }
   .project__pills a:hover { background: var(--palette-ink); color: var(--color-bg); transition-duration: 120ms; }
   .project__cover { padding-left: var(--gutter); margin-top: -4rem; margin-bottom: var(--space-6); position: relative; }
   .project__cover img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
@@ -95,7 +95,7 @@ const hasWriteup = project.body?.trim();
   .project__photos :global(img:nth-child(even)) { justify-self: end; margin: -3rem calc(-1 * var(--gutter)) 0 0; width: 70%; z-index: 1; }
   .project__photos :global(img:nth-child(odd):not(:first-child)) { margin-top: -2rem; }
   .project__cta { padding-block: var(--space-6) var(--space-7); }
-  .project__cta p { font-family: var(--font-display); font-size: var(--d-md); line-height: 1.1; letter-spacing: var(--track-d); max-width: 14em; margin-bottom: var(--space-4); }
+  .project__cta p { font: var(--t-d3); letter-spacing: var(--track-d3); max-width: 14em; margin-bottom: var(--space-4); }
   @media (min-width: 60rem) {
     .project__header { padding-top: 13rem; padding-bottom: 12rem; }
     .project__cover { padding-left: 20%; margin-top: -8rem; margin-bottom: var(--space-7); }

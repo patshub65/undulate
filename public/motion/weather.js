@@ -1,7 +1,8 @@
 /* Weather: the slow, grainy colour field behind every page, and the rippling wordmark on the homepage.
    One fixed WebGL2 canvas behind the content, no library, no requests.
-     - Field: six soft lights in the palette, stretched and slowly turning, drift on their own and with the scroll,
-       drawn at a tenth of the screen's resolution so they stay blurred, then grain on top at full resolution.
+     - Field: soft glowing strands where drifting cells meet (the edges of a Voronoi pattern, warped by noise),
+       in two colours, lilac and violet. They move on their own and with the scroll, are drawn at a tenth of
+       the screen's resolution so they stay blurred, and get grain on top, strongest where they glow.
      - Wordmark: the element marked [data-wordmark] is drawn into the same canvas. The pointer over it sends rings
        out like sound from a speaker; the rings push the letters and thicken or thin the ink as they pass.
        A tap does the same on a phone, and a slow pulse plays when nobody touches it. Scrolling the hero away
@@ -20,19 +21,14 @@
   const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer) && !/[?&]weather=force/.test(location.search)) return;
 
-  // Palette (src/styles/tokens.css). Each light: colour, centre (x as a share of the width, y in screen heights),
-  // radii (screen heights) and how far it may tint the paper. Caps keep muted text above 4.5:1 everywhere.
-  const PAPER = '#ede6da', INK = '#191a18', VIOLET = '#4c33f2';
-  const LIGHTS = [
-    ['#b893ff', 0.92, 0.16, 0.62, 0.26, 0.62], // lilac, top right of the hero
-    ['#f2a0df', 0.04, 0.02, 0.56, 0.24, 0.56], // orchid, top left
-    ['#4c33f2', 0.72, 0.42, 0.42, 0.12, 0.3],  // violet, a narrow band behind the wordmark
-    ['#33f5bc', 0.08, 1.02, 0.58, 0.22, 0.46], // mint
-    ['#f2d833', 0.86, 1.5, 0.5, 0.2, 0.42],    // yellow
-    ['#f2a0df', 0.34, 1.98, 0.6, 0.24, 0.5],   // orchid again, lower down
-  ];
-  const PERIOD = 2.4; // the lights repeat every 2.4 screen heights of field, so a long page never runs out
-  const PARALLAX = 0.45; // how fast the field moves against the page while scrolling
+  // Two colours from the palette (src/styles/tokens.css) on the paper. The caps keep muted text above 4.5:1.
+  const PAPER = '#ede6da', INK = '#191a18', VIOLET = '#4c33f2', LILAC = '#b893ff';
+  const CAP_LILAC = 0.62, CAP_VIOLET = 0.3;
+  // Cell centres: x as a share of the width, y in screen heights, in a tile that repeats every PERIOD screen
+  // heights, so a long page never runs out of field.
+  const POINTS = [[0.18, 0.1], [0.86, 0.62], [0.3, 1.25], [0.9, 1.7], [0.52, 2.2]];
+  const PERIOD = 2.6;
+  const PARALLAX = 0.5; // how fast the field moves against the page while scrolling
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
   const VERT = `#version 300 es
@@ -43,29 +39,39 @@ void main() { v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 precision highp float;
 in vec2 v; out vec4 o;
 uniform vec2 uRes; uniform float uTime, uScroll;
-uniform vec3 uPaper; uniform vec3 uCol[6]; uniform vec4 uPt[6]; uniform float uCap[6];
+uniform vec3 uPaper, uLilac, uViolet; uniform float uCapL, uCapV;
+uniform vec2 uPt[${POINTS.length}];
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 void main() {
+  const float P = ${PERIOD.toFixed(2)};
   float aspect = uRes.x / uRes.y;
   vec2 p = vec2(v.x * aspect, 1.0 - v.y + uScroll);
-  p += 0.26 * vec2(noise(p * 1.4 + vec2(0.0, uTime * 0.05)), noise(p * 1.4 + vec2(5.2, -uTime * 0.04))) - 0.13;
-  vec3 c = uPaper;
-  for (int i = 0; i < 6; i++) {
-    float k = float(i), ph = k * 1.7;
-    vec4 q = uPt[i];
-    vec2 ctr = vec2(q.x * aspect + 0.16 * aspect * sin(uTime * (0.05 + 0.013 * k) + ph),
-                    q.y + 0.1 * sin(uTime * (0.04 + 0.011 * k) + ph * 1.3));
-    vec2 d = p - ctr;
-    d.y -= ${PERIOD.toFixed(2)} * floor(d.y / ${PERIOD.toFixed(2)} + 0.5);
-    float a = -0.35 + 0.5 * sin(uTime * 0.03 + ph);
-    d = mat2(cos(a), -sin(a), sin(a), cos(a)) * d / q.zw;
-    c = mix(c, uCol[i], exp(-dot(d, d)) * uCap[i]);
+  p *= aspect < 1.0 ? 1.6 : 1.0; // a phone screen is narrow: show more of the field across it
+  // The warp curves the strands and keeps them breathing.
+  p += 0.35 * (vec2(noise(p * 1.1 + vec2(0.0, uTime * 0.12)), noise(p * 1.1 + vec2(4.3, -uTime * 0.1))) - 0.5);
+  vec2 q = vec2(p.x, mod(p.y, P));
+  float f1 = 1e9, f2 = 1e9;
+  for (int i = 0; i < ${POINTS.length}; i++) {
+    float k = float(i);
+    vec2 c = vec2(uPt[i].x * aspect + 0.22 * aspect * sin(uTime * (0.11 + 0.017 * k) + k * 2.1),
+                  uPt[i].y + 0.18 * sin(uTime * (0.09 + 0.013 * k) + k * 1.3));
+    // The tile's neighbours above and below count too, so the field has no seam where it repeats.
+    for (int j = -1; j <= 1; j++) {
+      float d = length(q - c - vec2(0.0, float(j) * P));
+      if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) { f2 = d; }
+    }
   }
-  o = vec4(c, 1.0);
+  float edge = f2 - f1;                                  // 0 on the line between two cells
+  float width = mix(0.07, 0.2, noise(p * 0.7 + uTime * 0.05));
+  float s = exp(-edge * edge / (width * width));
+  s *= smoothstep(0.15, 0.65, noise(p * 0.55 + vec2(uTime * 0.04, 9.1))); // strands fade in and out along their length
+  float hue = smoothstep(0.35, 0.7, noise(p * 0.9 - vec2(uTime * 0.06, 0.0)));
+  vec3 c = mix(uPaper, mix(uLilac, uViolet, hue), s * mix(uCapL, uCapV, hue));
+  o = vec4(c, s);                                        // alpha: how strongly the field glows here, for the grain
 }`;
 
   const RIPPLES = 16;
@@ -79,7 +85,8 @@ uniform vec4 uRip[${RIPPLES}]; uniform float uLambda, uSpeed;
 uniform vec3 uInk, uViolet;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main() {
-  vec3 c = texture(uField, v).rgb;
+  vec4 f = texture(uField, v);
+  vec3 c = f.rgb;
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr; // CSS pixels, y down, like getBoundingClientRect
   if (uWordOn > 0.5) {
     vec2 l = px - uWord.xy;
@@ -93,7 +100,7 @@ void main() {
         float x = dist - age * uSpeed;                    // < 0 behind the front
         float lead = exp(-max(x, 0.0) * max(x, 0.0) / (uLambda * uLambda * 0.1));
         float tail = exp(min(x, 0.0) / (uLambda * 3.5));
-        float amp = r.w * exp(-age * 0.55) / (1.0 + dist / (uWord.w * 3.0)) * smoothstep(0.0, uLambda * 0.8, dist);
+        float amp = r.w * exp(-age * 0.38) / (1.0 + dist / (uWord.w * 3.0)) * smoothstep(0.0, uLambda * 0.8, dist);
         float s = sin(x * 6.2832 / uLambda) * lead * tail * amp;
         a += s; disp += dv / dist * s;
       }
@@ -111,7 +118,7 @@ void main() {
       c = mix(c, inkCol, ink);
     }
   }
-  c += (hash(floor(gl_FragCoord.xy) + uSeed) - 0.5) * 0.075; // grain
+  c += (hash(floor(gl_FragCoord.xy / uDpr) + uSeed) - 0.5) * (0.08 + 0.14 * f.a); // grain, heavier in the glow
   o = vec4(c, 1.0);
 }`;
 
@@ -150,9 +157,9 @@ void main() {
   // Static uniforms.
   gl.useProgram(fieldProg.p);
   gl.uniform3fv(fieldProg.u.uPaper, rgb(PAPER));
-  gl.uniform3fv(fieldProg.u.uCol, LIGHTS.flatMap(l => rgb(l[0])));
-  gl.uniform4fv(fieldProg.u.uPt, LIGHTS.flatMap(l => l.slice(1, 5)));
-  gl.uniform1fv(fieldProg.u.uCap, LIGHTS.map(l => l[5]));
+  gl.uniform3fv(fieldProg.u.uLilac, rgb(LILAC)); gl.uniform3fv(fieldProg.u.uViolet, rgb(VIOLET));
+  gl.uniform1f(fieldProg.u.uCapL, CAP_LILAC); gl.uniform1f(fieldProg.u.uCapV, CAP_VIOLET);
+  gl.uniform2fv(fieldProg.u.uPt, POINTS.flat());
   gl.useProgram(composeProg.p);
   gl.uniform1i(composeProg.u.uField, 0); gl.uniform1i(composeProg.u.uText, 1);
   gl.uniform3fv(composeProg.u.uInk, rgb(INK)); gl.uniform3fv(composeProg.u.uViolet, rgb(VIOLET));
@@ -226,9 +233,8 @@ void main() {
       const [x, y, r] = local(e);
       if (!inside(x, y, r)) { lastX = -1e4; return; }
       const moved = Math.hypot(x - lastX, y - lastY), t = now();
-      if (moved > r.height * 0.45 || (moved > 6 && t - lastEmit > 0.18)) {
-        const speed = moved / Math.max(t - lastEmit, 1 / 60);
-        emit(x, y, Math.min(1, Math.max(0.35, speed / 1400)));
+      if (t - lastEmit > 0.7 && moved > r.height * 0.25) {
+        emit(x, y, 0.65); // at most one ring every 0.7s, so each one can be followed
         lastX = x; lastY = y;
       }
     }, { passive: true });
@@ -239,7 +245,7 @@ void main() {
   }
 
   // ---- Loop -----------------------------------------------------------------------------------------------------
-  let seed = 0, frame = 0, dirty = true;
+  let seed = 0, frame = 0, dirty = true, idleGap = 9; // seconds of quiet before the next slow pulse
   function render() {
     const t = reduced ? 12 : now();
     const scroll = reduced ? 0 : (scrollY / cssH) * PARALLAX;
@@ -275,9 +281,9 @@ void main() {
         const e = p * p * (3 - 2 * p);
         gl.uniform1f(u.uSquash, 1 - 0.93 * e); gl.uniform1f(u.uFlat, e);
         gl.uniform4fv(u.uRip, rip);
-        gl.uniform1f(u.uLambda, word.h * 0.3); gl.uniform1f(u.uSpeed, word.h * 1.3);
+        gl.uniform1f(u.uLambda, word.h * 0.34); gl.uniform1f(u.uSpeed, word.h * 0.62);
         // A slow pulse when nobody plays with it.
-        if (!reduced && t - lastEmit > 3.8 && p < 0.05) emit(word.w * (0.15 + 0.7 * Math.random()), word.h * (0.3 + 0.4 * Math.random()), 0.55);
+        if (!reduced && t - lastEmit > idleGap && p < 0.05) { emit(word.w * (0.15 + 0.7 * Math.random()), word.h * (0.3 + 0.4 * Math.random()), 0.5); idleGap = 9 + 5 * Math.random(); }
       }
     }
     gl.uniform1f(u.uWordOn, on);

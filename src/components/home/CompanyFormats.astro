@@ -25,10 +25,10 @@ const { email, companies } = await getSettings();
     --field: radial-gradient(22rem 16rem at 0% 18rem, rgb(51 245 188 / 0.4), rgb(51 245 188 / 0) 100%);
     --fade: radial-gradient(22rem 16rem at 0% 18rem, #000, transparent 100%);
   }
-  .companies h2 { font-size: 2rem; line-height: 2.5rem; margin-bottom: var(--space-3); }
+  .companies h2 { font: var(--t-d3); letter-spacing: var(--track-d3); margin-bottom: var(--space-3); }
   .companies__intro { max-width: 22rem; margin-bottom: var(--space-4); }
   .companies__list { display: grid; gap: var(--space-5); }
-  .companies__list h3 { font-size: var(--d-lg); line-height: 1.04; letter-spacing: var(--track-xl); transition: color 500ms var(--ease-paper); }
+  .companies__list h3 { font: var(--t-d2); letter-spacing: var(--track-d2); transition: color 500ms var(--ease-paper); }
   .companies__list li:hover h3 { color: var(--palette-violet); transition-duration: 120ms; }
   .companies__list p { margin: var(--space-2) 0 0; max-width: 24rem; color: var(--color-text-muted); }
   .companies__list li:nth-child(even) { padding-left: var(--space-5); }
