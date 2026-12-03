@@ -1,64 +1,49 @@
 ---
-import { Image } from 'astro:assets';
 import { getSettings, mailto } from '../../lib/content';
 const { email, hero } = await getSettings();
 ---
-<section class="hero">
-  <div class="hero__field field wrap">
-    <div class={`hero__text${hero.image ? ' has-photo' : ''}`}>
-      <h1>{hero.headline}</h1>
-      {hero.image && (
-        <div class="hero__photo">
-          <Image src={hero.image} alt={hero.imageAlt ?? ''} widths={[500, 900, 1400]} sizes="(min-width: 60rem) 45vw, 62vw" loading="eager" fetchpriority="high" />
-          {/* The headline runs on over the photo: a white copy, clipped to the photo, set exactly over the ink one. */}
-          <span class="hero__over" aria-hidden="true" data-text={hero.headline}></span>
-        </div>
-      )}
-      <div class="hero__rest">
-        {hero.subline && <p class="hero__subline">{hero.subline}</p>}
-        <a class="button button--ink" href={mailto(email, 'Company event enquiry')} data-track="Email Click" data-track-location="hero">{hero.cta}</a>
-      </div>
+<section class="hero" data-hero>
+  <div class="hero__grid field wrap">
+    <h1 class="hero__usp">{hero.headline}</h1>
+    {/* The wordmark. weather.js (public/motion/) redraws it in the page's WebGL canvas, where the pointer sends
+        ripples through it and scrolling flattens it into a waveform. Without WebGL it stays as this text. */}
+    <p class="hero__mark" data-wordmark>undulate</p>
+    <div class="hero__foot">
+      {hero.subline && <p class="hero__subline">{hero.subline}</p>}
+      <a class="button" href={mailto(email, 'Company event enquiry')} data-track="Email Click" data-track-location="hero">{hero.cta}</a>
     </div>
   </div>
 </section>
 <style>
-  /* Text overlapping the hero image (from the reference). The photo sits in flow under the headline and is pulled up
-     by --over (whole lines: two on a phone, one on desktop), so its top meets a line boundary and runs behind the headline's last lines. The headline's white copy lives inside the photo,
-     clipped by it, its bottom aligned to the ink headline's bottom: same width (100cqw), same type, same breaks. */
-  .hero__field {
-    padding-top: 7.5rem; padding-bottom: 8rem;
+  /* Corner layout: the logo and nav sit in the header's top corners, the headline to companies sits off centre at the top,
+     the wordmark fills the middle, and the subline and button take the bottom corners. */
+  .hero__grid {
+    min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; row-gap: var(--space-5);
+    padding-top: 6.5rem; padding-bottom: var(--space-5);
+    /* Fallback field, shown only when the WebGL weather can't run. */
     --fade: var(--fade-down);
     --field:
       radial-gradient(80% 40% at 0% 0%, rgb(242 160 223 / 0.85) 0%, rgb(242 160 223 / 0) 100%),
       radial-gradient(60% 40% at 100% 20%, rgb(184 147 255 / 0.9) 0%, rgb(184 147 255 / 0) 100%),
       radial-gradient(60% 30% at 0% 100%, rgb(51 245 188 / 0.35) 0%, rgb(51 245 188 / 0) 100%);
   }
-  .hero__text { --h1: clamp(2.125rem, 1rem + 4.8vw, 5.25rem); --over: calc(2 * var(--h1)); container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); }
-  .hero h1, .hero__over::before {
-    font-family: var(--font-display); font-weight: 400; font-size: var(--h1);
-    line-height: 1; letter-spacing: var(--track-xl); text-wrap: balance;
+  .hero__usp {
+    font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 2rem;
+    letter-spacing: -0.02em; max-width: 20rem; text-wrap: balance;
   }
-  .hero h1 { margin: 0; }
-  .hero__photo { position: relative; z-index: 1; overflow: hidden; width: 64%; justify-self: end; margin-top: calc(-1 * var(--over)); }
-  .hero__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-  /* Ink under the copy only, so the white reads on any photo: 60% ink keeps it above 4.5:1 even on white. */
-  .hero__photo::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgb(25 26 24 / 0.6) 0, rgb(25 26 24 / 0.6) calc(var(--over) + 0.5rem), rgb(25 26 24 / 0) calc(var(--over) + 6rem));
+  /* Sized so the word spans the text column: Syne 600 at this tracking sets "undulate" about 4.15em wide. */
+  .hero__mark {
+    align-self: center; justify-self: center; margin: 0;
+    font-family: var(--font-display); font-weight: 600; line-height: 1; letter-spacing: -0.05em; white-space: nowrap;
+    font-size: calc((100vw - 2 * var(--gutter)) / 4.2);
   }
-  .hero__over::before {
-    content: attr(data-text); position: absolute; z-index: 1; color: #fff;
-    width: 100cqw; left: calc(100% - 100cqw); bottom: calc(100% - var(--over));
-  }
-  .hero__rest { padding-top: var(--space-4); }
-  .hero__subline { font-size: 1.125rem; line-height: 1.75rem; max-width: 30rem; margin-bottom: var(--space-4); }
+  .hero__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-5); }
+  .hero__subline { font-size: 1.125rem; line-height: 1.75rem; max-width: 22rem; margin: 0; }
   @media (min-width: 60rem) {
-    .hero__field { padding-top: 12rem; padding-bottom: 10rem; }
-    .hero__text { --over: var(--h1); grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
-    .hero h1 { grid-column: 1 / -1; }
-    .hero__photo { grid-column: 2; grid-row: 2; width: 100%; }
-    .hero__photo img { aspect-ratio: 5 / 4; }
-    .hero__rest { grid-column: 1; grid-row: 2; padding-right: var(--space-6); padding-top: var(--space-5); }
-    .hero__subline { font-size: 1.375rem; line-height: 2rem; max-width: 34rem; margin-bottom: var(--space-5); }
+    .hero__grid { padding-top: 4rem; padding-bottom: 4rem; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-4); }
+    /* Same top line as the logo and nav, starting a quarter in. */
+    .hero__usp { grid-column: 4 / span 5; max-width: 24rem; }
+    .hero__mark, .hero__foot { grid-column: 1 / -1; }
+    .hero__subline { font-size: 1.25rem; line-height: 2rem; max-width: 28rem; }
   }
 </style>

@@ -85,3 +85,13 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 .visually-hidden:focus-visible { position: fixed; top: 8px; left: 8px; z-index: 100; width: auto; height: auto; clip: auto; padding: 0.75rem 1rem; background: var(--palette-ink); color: #fff; outline: 2px solid #fff; outline-offset: -4px; }
+
+/* Weather (public/motion/weather.js): one fixed canvas behind every page paints the moving grainy field.
+   While it runs, the sections' own CSS fields step aside; they stay as the fallback without WebGL.
+   Fields that fill an object (cards, the series tiles, the phone menu) and the series colour of a project header stay. */
+.weather { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease-paper); }
+.weather.is-on { opacity: 1; }
+.has-weather :is(.hero__grid, .pillars, .companies, .upcoming, .closing, .index-head, .about-head__field, .contact)::before,
+.has-weather :is(.hero__grid, .pillars, .companies, .upcoming, .closing, .index-head, .about-head__field, .contact)::after { display: none; }
+/* Once the canvas draws the wordmark, the text stays for selection and screen readers but no longer shows. */
+.has-word [data-wordmark] { color: transparent; }

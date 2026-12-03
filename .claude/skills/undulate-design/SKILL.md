@@ -75,7 +75,7 @@ Carried over from Ladenkit's reviews (rounds named `LK ...`). Each says why and,
 
 ### Layout and composition
 - **One obvious first thing per screen.** A big type lockup, a photo treatment or both; without it the page reads mediocre. *(LK gastro-r1, gastro-r2, kontor-r1)* Test: cover the page at 375 and 1280; name the first thing in one word.
-- **The hero comes first, the structural idea under it.** A page that opened on its mechanism read as a sub page or a wireframe of it. *(LK r6, gastro-r3, praxis-r1)* For undulate: the first phone screen carries the headline to companies, an image from her events and the "Plan your company event" button.
+- **The hero comes first, the structural idea under it.** A page that opened on its mechanism read as a sub page or a wireframe of it. *(LK r6, gastro-r3, praxis-r1)* For undulate: the first phone screen carries the headline to companies and the "Plan your company event" button. Since r3 the hero has no photo; the wordmark and the moving field carry it, and event imagery starts below. *(undulate r3)*
 - **The hero fits the first phone screen.** Headline, subline and button fully visible at 375x812. The top margin is a minimum, not a target. *(LK gastro-r1, gastro-r2, landing-r6)*
 - **The hero has one headline.** Several headline-sized lines stacked read saturated; one line carries the size, the rest steps down. *(LK gastro-r3)*
 - **Nothing stacked on the hero for decoration.** A badge repeating a fact already in the copy is noise. *(LK kontor-r1, landing-r6)*
@@ -185,3 +185,12 @@ No direction shortlisted. Round 2 starts over from new directions rather than re
 - **4 Gradient Wave** (`hero-roster-names-gradient`, `hero-gradient-condensed-type`, `about-card-over-giant-type`): **kept with potential:** the full-width closing band with a vertical violet-to-lilac gradient and the email as a solid pill, and the project header on a soft radial gradient in the series accent with outline pill specialties. The wave-edge masks are cut, and so is Anton.
 - **5 Editorial** (`index-chapter-rows`, `profile-two-photos-text-column`, `about-text-over-portrait`): cut. Bodoni Moda and Albert Sans are a generic serif-and-sans pairing.
 - **About page:** too thin. It needs several sections about Jasmin and how she works, not one text over a portrait.
+
+### r3 (reviewed by Patrick, 2026-12-03)
+
+Grain refined two ways. **B, Mosaic wins** and goes to `main` after a motion pass.
+
+- **A Hairline:** not picked.
+- **B Mosaic:** picked. Before merge, the hero takes its cues from propagande.studio's first screen: a grainy, blurred field of slow shapes, text in the corners with the headline off centre and left-aligned, and a giant wordmark. The wordmark is not copied from their scroll dissolve. It ripples like sound from the cursor ("undulate" comes from soundwaves) and flattens into a waveform as the hero leaves.
+- **Hero photo:** removed from the hero by Patrick's decision; imagery starts below it.
+- **The field moves on every page,** not only in the hero: one fixed canvas behind the whole site (`public/motion/weather.js`).
